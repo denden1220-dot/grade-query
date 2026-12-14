@@ -53,7 +53,7 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .upd[hidden]{display:none}
 .tlink{text-align:right;margin:18px 6px 0;font-size:.85rem}
 .tlink[hidden]{display:none}
-.tlink a{color:var(--muted);text-decoration:none;padding:6px 4px;border-radius:6px}
+.tlink a{color:var(--muted);text-decoration:none;padding:6px 8px;border-radius:6px;display:inline-flex;align-items:center;min-height:44px}
 .tlink a:hover{text-decoration:underline;text-underline-offset:3px}
 .tlink a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .note{color:var(--muted);font-size:.85rem;margin:14px 6px 0;line-height:1.6}
@@ -101,7 +101,7 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .lg div{display:flex;gap:6px;align-items:baseline}
 .lg .d{flex:none;width:10px;height:10px;border-radius:3px;border:1.5px dashed var(--accent-ink);display:inline-block;transform:translateY(1px)}
 .lg .d.ok{background:var(--accent-ink);border:0}
-.ing{display:inline-block;margin-left:8px;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--on-accent-track);vertical-align:2px}
+.ing{display:inline-block;margin-left:8px;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--on-accent-track);vertical-align:2px}
 .total .tv{white-space:nowrap}
 .total{gap:12px}
 .total .tv small{display:inline;font-size:.95rem;font-weight:600;opacity:.8;margin-left:4px}
@@ -109,7 +109,7 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .cv1 b{font-weight:800}
 .cv2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--on-accent-track);flex-wrap:wrap}
 .cv2 b{font-size:1.6rem;font-weight:800;line-height:1}.cv2 b small{font-size:.8rem;font-weight:600}
-.conv>small{display:block;opacity:.8;font-size:.72rem;margin-top:6px}
+.conv>small{display:block;opacity:.8;font-size:.75rem;margin-top:6px}
 .attbox{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .attbox b{font-size:.95rem}.attbox span{font-size:.92rem}.attbox em{font-style:normal;font-weight:800;color:var(--ink)}.attbox small{color:var(--muted);font-size:.78rem;margin-left:auto}
 .dist{margin-top:16px;padding:4px 12px;border:1px solid var(--line);border-radius:16px}
@@ -124,7 +124,7 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .dh b{font-size:1rem}.dh b small{font-size:.72rem;color:var(--muted);font-weight:500}
 .dtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
 .dtabs::-webkit-scrollbar{display:none}
-.dtab{flex:none;font:inherit;font-size:.82rem;font-weight:600;border:1.5px solid var(--line);background:var(--chip);color:var(--muted);border-radius:99px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.dtab{flex:none;font:inherit;font-size:.82rem;font-weight:600;border:1.5px solid var(--line);background:var(--chip);color:var(--muted);border-radius:99px;padding:5px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
 .dtab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .dtab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .dh span{font-size:.75rem;color:var(--muted)}
@@ -167,7 +167,9 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .tw[hidden]{display:none}
 .tw span{flex:1;font-weight:600;font-size:.95rem;line-height:1.4}
 .tw .btn{width:auto;height:48px;padding:0 20px;flex:none;background:var(--accent);color:var(--accent-ink)}
-@media (prefers-reduced-motion:reduce){.modal.on,.box{animation:none}.tbar i{transition:none}}
+@media (prefers-reduced-motion:reduce){.modal.on,.box{animation:none}.tbar i{transition:none}.spin{animation:none}.btn.busy .spin{display:none}}
+/* 自動登出提醒列出現時，頁面底部多留空間，登出鈕與倒數不會被蓋住 */
+body:has(#tw:not([hidden])) main{padding-bottom:calc(9rem + env(safe-area-inset-bottom))}
 @media (max-width:360px){.total{padding:14px 14px}.total .tv{font-size:1.8rem}.prog,.conv{margin-left:14px;margin-right:14px}.prog{padding-left:0;padding-right:0}}
 </style>
 </head>
