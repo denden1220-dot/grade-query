@@ -516,7 +516,7 @@ function logout(){clearInterval(tmr);$('tw').hidden=true;$('result').style.displ
    3 分鐘內回來：班級座號都保留，只要再輸入學號後 3 碼；超過 3 分鐘：完全登出，班級座號也要重選。 */
 let hiddenAt=0;const AWAY=3*60*1000;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){if($('result').style.display==='block'){hiddenAt=Date.now();logout()}return}
+  if(document.hidden){clearTimeout(autoT);if($('result').style.display==='block'){hiddenAt=Date.now();logout()}return}
   if(!hiddenAt)return;
   const away=Date.now()-hiddenAt;hiddenAt=0;
   if(away<=AWAY){
