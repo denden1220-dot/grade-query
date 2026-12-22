@@ -415,14 +415,15 @@ function show(r){
   if(!r.dists)r.dists=r.dist?[r.dist]:[];   /* 相容舊版程式碼.gs */
   let h='';
   r.parts.forEach(p=>{
-    const has=p.raw!=='', st=!has&&p.status;
-    const raw=has?esc(p.raw):(st?esc(p.status):'—');
-    const res=has?esc(p.score):(st?'0.0':'尚未評分');
+    const ex=!!p.exempt, has=p.raw!=='', st=!has&&p.status&&!ex;
+    const raw=has?esc(p.raw):(ex?'免修':(st?esc(p.status):'—'));
+    const res=has?esc(p.score):(ex?'不計分':(st?'0.0':'尚未評分'));
     h+=`<li class="row2"><div class="nm">${esc(p.name)}${p.bonus?'<span class="tag">加分</span>':''}</div>
-      <div class="cells"><div class="cell${has?'':(st?' st':' na')}"><small>原始分數</small><b>${raw}</b></div><div class="op">×</div>
+      <div class="cells"><div class="cell${has||ex?'':(st?' st':' na')}"><small>原始分數</small><b>${raw}</b></div><div class="op">×</div>
       <div class="cell"><small>占比</small><b>${esc(p.pct)}</b></div><div class="op">＝</div>
-      <div class="cell res${has||st?'':' na'}"><small>${p.bonus?'加分':'換算得分'}</small><b>${res}</b></div></div>
+      <div class="cell res${has||st||ex?'':' na'}"><small>${p.bonus?'加分':'換算得分'}</small><b>${res}</b></div></div>
       ${p.zeroed?'<div class="inote">⚠ 這一項你還沒有成績，全班多數已評分，暫時以 0 分計算；有疑問請找老師</div>':''}
+      ${ex?'<div class="inote">「免修」不計分，這一項的占比不算進你的成績</div>':''}
       ${st&&!p.zeroed?`<div class="inote">「${esc(p.status)}」以 0 分計算</div>`:''}</li>`;
   });
   /* 順序：先看學期成績（結論），再看每一項怎麼算，最後是人數分布（預設展開，可收起） */
@@ -461,7 +462,7 @@ $('twk').onclick=()=>{startTimer();const h=$('rh');if(h)h.focus({preventScroll:t
 function progress(parts){
   let all=0,done=0,earned=0,bonus=0;
   const segs=[];
-  parts.forEach(p=>{if(p.bonus){if(p.score!=='')bonus+=parseFloat(p.score)||0;return}const w=parseFloat(p.pct);if(!(w>0))return;all+=w;
+  parts.forEach(p=>{if(p.bonus){if(p.score!=='')bonus+=parseFloat(p.score)||0;return}const w=parseFloat(p.pct);if(!(w>0)||p.exempt)return;all+=w;
     const ok=(p.raw!==''&&!p.zeroed)||!!p.status;segs.push({name:p.name,w,ok});
     if(ok){done+=w;if(p.score!=='')earned+=parseFloat(p.score)||0}});
   if(!all)return null;return {all,done,earned,bonus,segs};
@@ -483,7 +484,7 @@ function progHtml(pr){
 }
 /* 待處理事項：缺交等狀態、或全班多數已評分而你還沒有成績（暫以 0 分計）的項目；沒有就不顯示 */
 function todoHtml(parts){
-  const L=parts.filter(p=>p.zeroed||(p.raw===''&&p.status));
+  const L=parts.filter(p=>!p.exempt&&(p.zeroed||(p.raw===''&&p.status)));
   if(!L.length)return '';
   return `<div class="todo" role="region" aria-label="待處理事項"><h3>待處理事項<span>${L.length}</span></h3><ul>${L.map(p=>`<li><b>${esc(p.name)}</b><small>${p.status?'「'+esc(p.status)+'」，目前以 0 分計':'還沒有成績，暫以 0 分計'}</small></li>`).join('')}</ul><p>有疑問或要補交，請找任課老師</p></div>`;
 }
