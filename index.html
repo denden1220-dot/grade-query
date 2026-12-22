@@ -17,7 +17,7 @@ header{display:flex;align-items:center;gap:12px;margin:6px 4px 18px}
 .logo{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
 header h1{font-size:1.35rem;margin:0;line-height:1.2}
 header p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
-.card{background:var(--card);border-radius:18px;padding:18px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
 label{display:block;font-size:.9rem;font-weight:600;margin:0 0 6px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .sel{position:relative}
@@ -87,11 +87,11 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 /* 單一分項底下的提醒（缺交、暫以 0 分計）；頁尾說明用 .note，兩者分開命名 */
 .inote{font-size:.8rem;color:var(--warn);margin-top:5px}
 .total{margin-top:14px;background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
-.total small{display:block;opacity:.85;font-size:.78rem;font-weight:500}
+.total small{display:block;opacity:.95;font-size:.78rem;font-weight:500}
 .total .tl{font-weight:700;font-size:1.05rem}
 .total .tv{font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
-.totalwrap{margin-top:14px;background:var(--accent);color:var(--accent-ink);border-radius:16px;overflow:hidden}
-.totalwrap .total{margin-top:0;border-radius:0}
+.totalwrap{margin-top:14px;background:var(--accent);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 88%,#fff));color:var(--accent-ink);border-radius:16px;overflow:hidden}
+.totalwrap .total{margin-top:0;border-radius:0;background:transparent}
 .prog{padding:0 18px 14px}
 .segs{display:flex;gap:3px;height:12px}
 .segs i{border-radius:4px;border:1.5px dashed var(--accent-ink);opacity:.75;background:transparent;min-width:6px}
@@ -104,12 +104,21 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .ing{display:inline-block;margin-left:8px;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--on-accent-track);vertical-align:2px}
 .total .tv{white-space:nowrap}
 .total{gap:12px}
-.total .tv small{display:inline;font-size:.95rem;font-weight:600;opacity:.8;margin-left:4px}
+.total .tv small{display:inline;font-size:.95rem;font-weight:600;opacity:.95;margin-left:4px}
 .conv{margin:0 18px 16px;padding:12px 14px;border-radius:12px;background:var(--on-accent-panel);font-size:.86rem;line-height:1.55}
 .cv1 b{font-weight:800}
 .cv2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--on-accent-track);flex-wrap:wrap}
 .cv2 b{font-size:1.6rem;font-weight:800;line-height:1}.cv2 b small{font-size:.8rem;font-weight:600}
-.conv>small{display:block;opacity:.8;font-size:.75rem;margin-top:6px}
+.conv>small{display:block;opacity:.95;font-size:.75rem;margin-top:6px}
+.todo{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--warn-bg);border:1px solid var(--line)}
+.todo h3{margin:0 0 6px;font-size:.95rem;color:var(--warn);display:flex;align-items:center;gap:8px}
+.todo h3 span{font-size:.75rem;font-weight:700;background:var(--warn);color:var(--warn-bg);border-radius:99px;padding:0 8px;line-height:1.5}
+.todo ul{list-style:none;margin:0;padding:0}
+.todo li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);font-size:.92rem}
+.todo li:first-child{border-top:0}
+.todo li b{font-weight:700}
+.todo li small{color:var(--muted);font-size:.8rem}
+.todo p{margin:6px 0 0;font-size:.8rem;color:var(--muted)}
 .attbox{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .attbox b{font-size:.95rem}.attbox span{font-size:.92rem}.attbox em{font-style:normal;font-weight:800;color:var(--ink)}.attbox small{color:var(--muted);font-size:.78rem;margin-left:auto}
 .dist{margin-top:16px;padding:4px 12px;border:1px solid var(--line);border-radius:16px}
@@ -130,12 +139,13 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .dh span{font-size:.75rem;color:var(--muted)}
 /* 分布圖分三層，文字互不重疊：最上面 22px 放「平均」標籤；每根柱子上方 34px 放「你在這組」和人數；下面才是柱子 */
 .bars{display:flex;align-items:flex-end;gap:3px;height:180px;padding:22px 0 22px;position:relative}
-.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;min-width:0;padding-top:34px}
-.bar i{display:block;width:100%;background:var(--line);border-radius:4px 4px 0 0}
-.bar.on i{background:var(--accent)}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;min-width:0;padding-top:40px}
+.bar i{display:block;width:100%;background:var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--line) 60%,var(--muted)),var(--line));border-radius:4px 4px 0 0}
+.bar.on i{background:var(--accent);background:linear-gradient(180deg,var(--accent-2),var(--accent))}
 .bn{position:relative;z-index:1;font-size:.75rem;color:var(--muted);line-height:1;margin-bottom:3px;font-variant-numeric:tabular-nums;background:var(--card);padding:0 2px;border-radius:4px}
 .bl{position:absolute;bottom:-20px;font-size:.75rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.bar em{position:relative;z-index:2;font-style:normal;font-size:.75rem;font-weight:700;color:var(--accent-ink);background:var(--accent);padding:1px 5px;border-radius:6px;white-space:nowrap;margin-bottom:3px;line-height:1.3}
+.bar em{position:relative;z-index:2;font-style:normal;font-size:.75rem;font-weight:700;color:var(--accent-ink);background:var(--accent);padding:2px 7px;border-radius:8px;white-space:nowrap;margin-bottom:7px;line-height:1.3}
+.bar em::after{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:7px;background:var(--accent);transform:translateX(-50%) rotate(45deg);border-radius:0 0 2px 0}
 .axy{font-size:.75rem;color:var(--muted);font-weight:600;margin:0 0 4px 2px}
 .axx{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:600;margin:4px 2px 0}
 .dm{margin:8px 2px 0;font-size:.85rem;color:var(--muted);text-align:center}
@@ -158,7 +168,7 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .box h2{margin:0 0 6px;font-size:1.15rem}
 .box p{margin:0 0 18px;font-size:1rem;color:var(--muted);white-space:pre-line}
 .acts{display:grid;gap:8px}
-.btn:focus-visible,.tw .btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.tw .btn:focus-visible{outline-color:var(--card)}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 @keyframes fade{from{opacity:0}}
 @media (min-width:560px){.modal{align-items:center}}
@@ -385,6 +395,7 @@ $('f').addEventListener('submit',e=>{
   $('sid').blur();busy(true);
   google.script.run
     .withSuccessHandler(r=>{busy(false);
+      if(document.hidden){$('sid').value='';return}   /* 等回應時切到別的 App：不要在背景把成績顯示出來 */
       if(!r.ok){
         $('sid').value='';
         if(r.locked&&/鎖定/.test(r.msg)){
@@ -420,6 +431,7 @@ function show(r){
   h=`<div class="who"><h2 id="rh" tabindex="-1">${esc(r.name)}</h2><span>${esc(r.cls)} 班 ${+r.seat} 號</span></div>
   <div class="totalwrap"><div class="total"><div><div class="tl">${esc(r.totalLabel)}${part?'<span class="ing">評分中</span>':''}</div><small>${part?`已評分 ${Math.round(pr.done*10)/10}／${pr.all} 分${pr.bonus>0?`，含加分 ${(Math.round(pr.bonus*10)/10).toFixed(1)}`:''}`:'各項換算得分加總'}</small></div><div class="tv">${r.total!==''&&r.total!=null?esc(r.total):'—'}${part&&!(pr.bonus>0)?`<small>/ ${Math.round(pr.done*10)/10}</small>`:''}</div></div>
   ${pr?progHtml(pr):''}</div>
+  ${todoHtml(r.parts)}
   ${r.att?`<div class="attbox"><b>本學期出缺席</b><span>缺席 <em>${r.att['缺席']}</em> 次・遲到 <em>${r.att['遲到']}</em> 次・請假 <em>${r.att['請假']}</em> 次</span><small>已點名 ${r.att.sessions} 堂</small></div>`:''}
   <h3 class="sech">每一項怎麼算</h3>
   <p class="how">每一項：<b>原始分數 × 占比 ＝ 換算得分</b><br>各項換算得分加起來，就是上方的${esc(r.totalLabel)}</p>
@@ -468,6 +480,12 @@ function progHtml(pr){
     <div class="cv2"><span>換算成 ${f(pr.all)} 分制${bn?'（含加分）':''}，目前表現約</span><b>${g(conv)}<small> 分</small></b></div>
     <small>${g(pr.earned)} ÷ ${f(pr.done)} × ${f(pr.all)}${bn?` ＋ 加分 ${g(pr.bonus)}`:''} ≈ ${g(conv)}，僅供參考；${noL.map(g=>esc(g.name)).join('、')}打完分數後，學期成績才會確定</small></div>`}
   return h;
+}
+/* 待處理事項：缺交等狀態、或全班多數已評分而你還沒有成績（暫以 0 分計）的項目；沒有就不顯示 */
+function todoHtml(parts){
+  const L=parts.filter(p=>p.zeroed||(p.raw===''&&p.status));
+  if(!L.length)return '';
+  return `<div class="todo" role="region" aria-label="待處理事項"><h3>待處理事項<span>${L.length}</span></h3><ul>${L.map(p=>`<li><b>${esc(p.name)}</b><small>${p.status?'「'+esc(p.status)+'」，目前以 0 分計':'還沒有成績，暫以 0 分計'}</small></li>`).join('')}</ul><p>有疑問或要補交，請找任課老師</p></div>`;
 }
 function distTabs(ds){
   if(ds.length<2)return '';
