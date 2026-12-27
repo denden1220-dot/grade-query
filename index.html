@@ -6,12 +6,12 @@
 <meta name="referrer" content="no-referrer">
 <title>成績查詢</title>
 <style>
-:root{--bg:#eef1ee;--card:#fff;--ink:#17201d;--muted:#5f6964;--line:#e3e7e3;--accent:#1f6f5c;--accent-2:#2a8a72;--accent-ink:#fff;--warn:#b3412e;--warn-bg:#fdece8;--soft:#e6f2ed;--chip:#f2f5f3;--shade:rgba(15,20,18,.5);--field:#838d88;--on-accent-track:rgba(255,255,255,.25);--on-accent-panel:rgba(255,255,255,.14)}
+:root{--bg:#eef1ee;--card:#fff;--ink:#17201d;--muted:#5f6964;--line:#e3e7e3;--accent:#1f6f5c;--accent-2:#2a8a72;--accent-ink:#fff;--warn:#b3412e;--warn-bg:#fdece8;--soft:#e6f2ed;--chip:#f2f5f3;--shade:rgba(15,20,18,.5);--field:#838d88;--on-accent-track:rgba(0,0,0,.25);--on-accent-panel:rgba(0,0,0,.18)}
 /* --field：輸入框外框，對卡片底色至少 3:1；--on-accent-*：疊在主色上的半透明層，深色模式主色變淺，所以改用深色疊層 */
 @media (prefers-color-scheme:dark){:root{--bg:#0f1312;--card:#1a1f1d;--ink:#e9eeeb;--muted:#9aa5a0;--line:#2a312e;--accent:#4fb596;--accent-2:#63c7a8;--accent-ink:#0b1a15;--warn:#f08a74;--warn-bg:#3a201b;--soft:#1d2c27;--chip:#222927;--shade:rgba(0,0,0,.65);--field:#6b7671;--on-accent-track:rgba(11,26,21,.22);--on-accent-panel:rgba(11,26,21,.12)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55;font-size:16px}
+body{text-wrap:pretty;margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55;font-size:16px}
 main{max-width:480px;margin:0 auto;padding:20px 14px calc(28px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;gap:12px;margin:6px 4px 18px}
 .logo{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
