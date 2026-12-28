@@ -69,8 +69,6 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .tag{font-size:.75rem;font-weight:700;color:var(--accent);background:var(--soft);padding:1px 7px;border-radius:6px}
 .upd{color:var(--muted);font-size:.85rem;text-align:center;margin:10px 0 0}
 /* 分項：原始分數 × 占比 = 換算得分 */
-.how{font-size:.8rem;color:var(--muted);background:var(--chip);border-radius:10px;padding:8px 10px;margin:0 0 6px;line-height:1.6}
-.how b{color:var(--ink)}
 .row2{display:block;padding:12px 2px;border-bottom:1px solid var(--line)}
 .row2:last-child{border-bottom:0}
 .row2 .nm{font-weight:700;font-size:1.02rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
@@ -124,7 +122,6 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .dist{margin-top:16px;padding:4px 12px;border:1px solid var(--line);border-radius:16px}
 .dist summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;font-weight:700}
 .dist summary::-webkit-details-marker{display:none}
-.dist summary small{display:block;font-weight:500;font-size:.8rem;color:var(--muted)}
 .dist summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-3px) rotate(45deg)}
 .dist[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .dist[open]{padding-bottom:10px}
@@ -146,7 +143,6 @@ select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .bl{position:absolute;bottom:-20px;font-size:.75rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar em{position:relative;z-index:2;font-style:normal;font-size:.75rem;font-weight:700;color:var(--accent-ink);background:var(--accent);padding:2px 7px;border-radius:8px;white-space:nowrap;margin-bottom:7px;line-height:1.3}
 .bar em::after{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:7px;background:var(--accent);transform:translateX(-50%) rotate(45deg);border-radius:0 0 2px 0}
-.axy{font-size:.75rem;color:var(--muted);font-weight:600;margin:0 0 4px 2px}
 .axx{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:600;margin:4px 2px 0}
 .dm{margin:8px 2px 0;font-size:.85rem;color:var(--muted);text-align:center}
 .dm b{color:var(--ink)}
@@ -200,7 +196,7 @@ body:has(#tw:not([hidden])) main{padding-bottom:calc(9rem + env(safe-area-inset-
       <div class="field">
         <label for="sid">學號後 3 碼</label>
         <input id="sid" type="password" disabled inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="•••" autocomplete="off" enterkeyhint="go" aria-describedby="sidhelp">
-        <p class="help" id="sidhelp">例如<span class="nw">學號 11531<b>015</b></span>，請輸入 <span class="nw">015</span>（輸入完會自動查詢）</p>
+        <p class="help" id="sidhelp">例如 <span class="nw">11531<b>015</b></span> 輸入 <span class="nw">015</span>，打完自動查詢</p>
       </div>
       <button class="btn busy" id="go" type="submit" disabled><span class="spin"></span><span id="gol">載入中…</span></button>
       <!-- 兩個固定的提示區：錯誤用 alert、一般說明用 status，角色不在執行中切換，報讀軟體才念得出來 -->
@@ -210,7 +206,7 @@ body:has(#tw:not([hidden])) main{padding-bottom:calc(9rem + env(safe-area-inset-
     <div id="result"></div>
   </div>
   <p class="upd" id="upd" hidden></p>
-  <p class="note">🔒 成績由伺服器核對後才顯示，網頁本身不含任何成績。同一座號連續輸錯 5 次會鎖定 15 分鐘。查完請按「登出」，畫面 2 分鐘後也會自動清除。</p>
+  <p class="note">輸錯 5 次會鎖定 15 分鐘，查完請按「登出」</p>
   <p class="tlink" id="tlink" hidden><a id="tlinka" href="#" target="_blank" rel="noopener">教師登入</a></p>
 </main>
 
@@ -222,6 +218,7 @@ body:has(#tw:not([hidden])) main{padding-bottom:calc(9rem + env(safe-area-inset-
    網址 ?s=部署代碼 指定要連哪位老師的 Apps Script；用不帶 Google 帳號的方式（credentials:'omit'）向它要資料。 */
 const QS=new URLSearchParams(location.search);
 const SID=(QS.get('s')||'').trim();
+window.TEST=QS.get('test')==='1';
 const API=/^[A-Za-z0-9_-]{20,120}$/.test(SID)?'https://script.google.com/macros/s/'+SID+'/exec':'';
 window.CK=(/^[A-Za-z0-9]{4,40}$/.test(QS.get('ss')||'')&&/^[A-Za-z0-9]{4,40}$/.test(QS.get('tk')||''))?{c:QS.get('ss'),k:QS.get('tk')}:null;
 /* 和 google.script.run 一樣的寫法：withSuccessHandler(...).withFailureHandler(...).函式名(參數) */
@@ -250,12 +247,14 @@ if(window.CK){ckMode()}else google.script.run.withSuccessHandler(d=>{
   if(d.notice){$('notice').textContent=d.notice;$('notice').hidden=false}
   if(d.updated){$('upd').textContent='成績最後更新：'+d.updated;$('upd').hidden=false}
   if(!d.open){$('f').innerHTML=`<div class="closed"><div class="ic">⏸</div><b>${esc(d.closedMsg)}</b><p>請稍後再回來查詢</p></div>`;return}
-  if(d.empty){$('f').innerHTML='<div class="closed"><div class="ic">📋</div><b>目前沒有可查詢的班級</b><p>系統維護中，請稍後再試或洽任課老師</p></div>';return}
-  const s=d.seats;SEATS=s;const c=$('cls');c.innerHTML='';c.add(new Option('選擇',''));
+  if(d.empty&&!window.TEST){$('f').innerHTML='<div class="closed"><div class="ic">📋</div><b>目前沒有可查詢的班級</b><p>系統維護中，請稍後再試或洽任課老師</p></div>';return}
+  const s=d.seats;SEATS=s;if(window.TEST){const L=s[TESTER.cls]=s[TESTER.cls]||[];if(!L.includes(TESTER.seat))L.unshift(TESTER.seat)}const c=$('cls');c.innerHTML='';c.add(new Option('選擇',''));
   Object.keys(s).sort().forEach(k=>c.add(new Option(k+' 班',k)));c.disabled=false;
   /* 記住上次的班級座號（不記學號） */
   const lc=store.get('gq_cls'),ls=store.get('gq_seat');
   if(lc&&SEATS[lc]){c.value=lc;fillSeats();if(ls&&SEATS[lc].includes(ls))$('seat').value=ls}
+  if(window.TEST){c.value=TESTER.cls;fillSeats();$('seat').value=TESTER.seat}
+  testMode();
   busy(false);$('sid').disabled=false;
 }).withFailureHandler(()=>{
   $('gol').textContent='載入失敗';$('go').classList.remove('busy');
@@ -298,7 +297,7 @@ function ckMode(){
       <button class="btn" id="ckgo" type="submit"><span id="ckgol">簽到</span></button>
       <p class="msg" id="ckmsg" role="alert"></p>
     </form>
-    <p class="help" style="margin-top:12px">一支手機一次只能簽一個座號，請不要幫別人簽到。</p>`;
+    <p class="help" style="margin-top:12px">一支手機只能簽一個座號</p>`;
     const msg=t=>{$('ckmsg').textContent='⚠ '+t;$('ckmsg').className='msg on'};
     $('cksid').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);$('ckmsg').className='msg'});
     $('ckf').addEventListener('submit',e=>{
@@ -322,19 +321,22 @@ function ckMode(){
   }
 }
 
+/* 測試學生：網址加 &test=1 才會出現在選單，假成績由伺服器給，不在試算表裡 */
+const TESTER={cls:'101',seat:'01'},isTest=()=>!!window.TEST&&$('cls').value===TESTER.cls&&$('seat').value===TESTER.seat;
+function testMode(){const i=$('sid'),t=isTest();i.maxLength=t?10:3;i.inputMode=t?'text':'numeric';if(t)i.removeAttribute('pattern');else i.setAttribute('pattern','[0-9]*');if(!t)i.value=i.value.replace(/\D/g,'').slice(0,3)}
 function fillSeats(){
   const s=$('seat');s.innerHTML='';
   if(!$('cls').value){s.add(new Option('先選班級',''));s.disabled=true;return}
   s.add(new Option('選擇',''));SEATS[$('cls').value].forEach(n=>s.add(new Option(+n+' 號',n)));s.disabled=false;
 }
-$('cls').addEventListener('change',()=>{clearTimeout(autoT);clearBad();fillSeats();lockCheck();if($('cls').value)$('seat').focus()});
-$('seat').addEventListener('change',()=>{clearTimeout(autoT);clearBad();if(!lockCheck()&&$('seat').value)$('sid').focus()});
+$('cls').addEventListener('change',()=>{clearTimeout(autoT);clearBad();fillSeats();testMode();lockCheck();if($('cls').value)$('seat').focus()});
+$('seat').addEventListener('change',()=>{clearTimeout(autoT);clearBad();testMode();if(!lockCheck()&&$('seat').value)$('sid').focus()});
 let autoT=null;
 $('sid').addEventListener('input',e=>{
-  e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);clearBad();
+  const tt=isTest();e.target.value=tt?e.target.value.slice(0,10):e.target.value.replace(/\D/g,'').slice(0,3);clearBad();
   /* 輸入滿 3 碼且班級座號都選好，停 0.8 秒沒再改才自動查詢（打錯可以趁這時候改，不會白白算一次錯誤） */
   clearTimeout(autoT);
-  if(e.target.value.length===3&&$('cls').value&&$('seat').value&&!$('go').disabled)
+  if(!tt&&e.target.value.length===3&&$('cls').value&&$('seat').value&&!$('go').disabled)
     autoT=setTimeout(()=>{if($('sid').value.length===3&&!$('go').disabled)$('f').requestSubmit?$('f').requestSubmit():$('go').click()},800);
 });
 
@@ -393,11 +395,11 @@ $('f').addEventListener('submit',e=>{
   const cls=$('cls').value,seat=$('seat').value,sid=$('sid').value;
   if(!cls)return err('請先選擇班級',$('cls'));
   if(!seat)return err('請選擇座號',$('seat'));
-  if(!/^\d{3}$/.test(sid))return err('學號後 3 碼請輸入 3 位數字',$('sid'));
+  if(!/^\d{3}$/.test(sid)&&!(isTest()&&sid.trim()))return err('學號後 3 碼請輸入 3 位數字',$('sid'));
   $('sid').blur();busy(true);const rq=++qReq;
   google.script.run
     .withSuccessHandler(r=>{if(rq!==qReq)return;busy(false);
-      if(document.hidden){$('sid').value='';say('剛剛切換到別的畫面，成績沒有顯示。再輸入一次學號後 3 碼就能看。',true);return}   /* 等回應時切到別的 App：不要在背景把成績顯示出來 */
+      if(document.hidden){$('sid').value='';say('切換過畫面，成績已遮住。再輸入一次學號後 3 碼就能看。',true);return}   /* 等回應時切到別的 App：不要在背景把成績顯示出來 */
       if(!r.ok){
         $('sid').value='';
         if(r.locked&&/鎖定/.test(r.msg)){
@@ -408,7 +410,7 @@ $('f').addEventListener('submit',e=>{
         if(r.locked)return popup('暫停查詢',r.msg);
         return err(r.msg,$('sid'));
       }
-      store.set('gq_cls',cls);store.set('gq_seat',seat);show(r)})
+      if(!r.test){store.set('gq_cls',cls);store.set('gq_seat',seat)}show(r)})
     .withFailureHandler(()=>{if(rq!==qReq)return;busy(false);popup('連線失敗','網路好像不太穩，這次沒有查到成績。學號已經幫你留著，按「再試一次」就好。',[['再試一次',()=>$('f').requestSubmit?$('f').requestSubmit():$('go').click()],['取消',null,true]])})
     .query(cls,seat,sid);
 });
@@ -424,9 +426,7 @@ function show(r){
       <div class="cells"><div class="cell${has||ex?'':(st?' st':' na')}"><small>原始分數</small><b>${raw}</b></div><div class="op">×</div>
       <div class="cell"><small>占比</small><b>${esc(p.pct)}</b></div><div class="op">＝</div>
       <div class="cell res${has||st||ex?'':' na'}"><small>${p.bonus?'加分':'換算得分'}</small><b>${res}</b></div></div>
-      ${p.zeroed?'<div class="inote">⚠ 這一項你還沒有成績，全班多數已評分，暫時以 0 分計算；有疑問請找老師</div>':''}
-      ${ex?'<div class="inote">「免修」不計分，這一項的占比不算進你的成績</div>':''}
-      ${st&&!p.zeroed?`<div class="inote">「${esc(p.status)}」以 0 分計算</div>`:''}</li>`;
+      ${p.zeroed?'<div class="inote">⚠ 還沒有成績，暫以 0 分計</div>':''}</li>`;
   });
   /* 順序：先看學期成績（結論），再看每一項怎麼算，最後是人數分布（預設展開，可收起） */
   const pr=progress(r.parts), part=!!(pr&&pr.done<pr.all);
@@ -436,15 +436,14 @@ function show(r){
   if(pr)pr.adj=adj;
   const items=h;
   h=`<div class="who"><h2 id="rh" tabindex="-1">${esc(r.name)}</h2><span>${esc(r.cls)} 班 ${+r.seat} 號</span></div>
-  <div class="totalwrap"><div class="total"><div><div class="tl">${esc(r.totalLabel)}${part?'<span class="ing">評分中</span>':''}</div><small>${part?`已評分 ${Math.round(pr.done*10)/10}／${pr.all} 分${pr.bonus>0?`，含加分 ${(Math.round(pr.bonus*10)/10).toFixed(1)}`:''}`:(ex>0?(adj?'免修不計分，已換算回滿分 '+pr.full+' 分':'免修不計分，這裡的滿分是 '+pr.all+' 分'):'各項換算得分加總')}</small></div><div class="tv">${r.total!==''&&r.total!=null?esc(r.total):'—'}${(part||ex>0)&&!adj&&!(pr.bonus>0)?`<small>/ ${Math.round(pr.done*10)/10}</small>`:''}</div></div>
+  <div class="totalwrap"><div class="total"><div><div class="tl">${esc(r.totalLabel)}${part?'<span class="ing">評分中</span>':''}</div>${part?`<small>已評分 ${Math.round(pr.done*10)/10}／${pr.all} 分${pr.bonus>0?`，含加分 ${(Math.round(pr.bonus*10)/10).toFixed(1)}`:''}</small>`:(ex>0&&!adj&&pr.bonus>0?`<small>滿分 ${pr.all} 分（加分另計）</small>`:'')}</div><div class="tv">${r.total!==''&&r.total!=null?esc(r.total):'—'}${(part||ex>0)&&!adj&&!(pr.bonus>0)?`<small>/ ${Math.round(pr.done*10)/10}</small>`:''}</div></div>
   ${pr?progHtml(pr):''}</div>
   ${todoHtml(r.parts)}
   ${r.att?`<div class="attbox"><b>本學期出缺席</b><span>缺席 <em>${r.att['缺席']}</em> 次・遲到 <em>${r.att['遲到']}</em> 次・請假 <em>${r.att['請假']}</em> 次</span><small>已點名 ${r.att.sessions} 堂</small></div>`:''}
   <h3 class="sech">每一項怎麼算</h3>
-  <p class="how">每一項：<b>原始分數 × 占比 ＝ 換算得分</b><br>各項換算得分加起來${adj?`，再換算回滿分 ${pr.full} 分`:''}，就是上方的${esc(r.totalLabel)}</p>
   <ul class="items">${items}</ul>
-  ${r.dists&&r.dists.length?`<details class="dist" id="distBox" open><summary><span>看人數分布<small>只看得到人數，不會顯示名次或別人的分數</small></span></summary>${distTabs(r.dists)}<div id="distBody">${distHtml(r.dists[0])}</div></details>`:''}
-  <p class="hint">換算得分四捨五入至小數點第 1 位；學期成績以未四捨五入的分數加總，可能與各項相加差 0.1</p>
+  ${r.dists&&r.dists.length?`<details class="dist" id="distBox" open><summary><span>看人數分布</span></summary>${distTabs(r.dists)}<div id="distBody">${distHtml(r.dists[0])}</div></details>`:''}
+  <p class="hint">因四捨五入，各項加總可能差 0.1</p>
   <button class="btn out" type="button" id="out">登出</button><div class="tbar" id="tbar"><i id="tbi"></i></div><div class="timer" id="tm"></div>`;
   clearBad();$('f').style.display='none';$('result').innerHTML=h;$('result').style.display='block';
   $('out').onclick=()=>{logout();$('sid').focus()};
@@ -459,8 +458,8 @@ function startTimer(){clearInterval(tmr);left=T;$('tw').hidden=true;tick();tmr=s
 function tick(){
   if(!$('tm'))return;
   $('tm').textContent=`${left} 秒後自動登出`;$('tbi').style.width=(left/T*100)+'%';$('tbar').classList.toggle('low',left<=WARN);
-  if(left<=WARN&&$('tw').hidden){$('tw').hidden=false;$('twt').textContent=`快要自動登出了（剩 ${WARN} 秒），還要繼續看嗎？`}
-  if(left<=0){logout();say('已自動登出。要再看成績，重新輸入學號後 3 碼就可以。',true);$('sid').focus();return}
+  if(left<=WARN&&$('tw').hidden){$('tw').hidden=false;$('twt').textContent=`${WARN} 秒後自動登出，繼續看嗎？`}
+  if(left<=0){logout();say('已自動登出，再看請輸入學號後 3 碼',true);$('sid').focus();return}
   left--;
 }
 $('twk').onclick=()=>{startTimer();const h=$('rh');if(h)h.focus({preventScroll:true})};
@@ -479,20 +478,20 @@ function progHtml(pr){
   const okL=pr.segs.filter(g=>g.ok), noL=pr.segs.filter(g=>!g.ok);
   const lst=a=>a.map(g=>`${esc(g.name)} ${f(g.w)}%`).join('、');
   const bn=pr.bonus>0, ex=pr.full-pr.all, conv=pr.done>0?pr.earned/pr.done*pr.full+pr.bonus:0;
-  if(!noL.length)return `<div class="prog">${bar}<div class="pt"><span>✓ ${!ex?'所有項目都已評分，這就是你的學期成績':pr.adj?`該評的都已評分，免修的 ${f(ex)}% 不計分，學期成績已經換算好了`:`該評的都已評分。免修的 ${f(ex)}% 不計分，換算成 ${f(pr.full)} 分制約 ${g(conv)} 分`}</span></div></div>`;
+  if(!noL.length)return `<div class="prog">${bar}<div class="pt"><span>✓ ${!ex?'全部已評分':pr.adj?`免修 ${f(ex)}% 不計分，已換算成 ${f(pr.full)} 分制`:`免修 ${f(ex)}% 不計分，換算成 ${f(pr.full)} 分制約 ${g(conv)} 分`}</span></div></div>`;
   let h=`<div class="prog">${bar}<div class="lg">${okL.length?`<div><b class="d ok"></b>已評分：${lst(okL)}</div>`:''}<div><b class="d"></b>還沒評分：${lst(noL)}</div></div></div>`;
   /* 加分項目另外列出：學期成績＝一般項目得分＋加分，換算時一般項目照比例換算後再加回加分 */
   if(pr.done>0){
-    h+=`<div class="conv"><div class="cv1">已評分的部分滿分 <b>${f(pr.done)}</b> 分，你拿到 <b>${g(pr.earned)}</b> 分${bn?`，另有加分 <b>${g(pr.bonus)}</b> 分`:''}</div>
-    <div class="cv2"><span>換算成 ${f(pr.full)} 分制${bn?'（含加分）':''}，目前表現約</span><b>${g(conv)}<small> 分</small></b></div>
-    <small>${g(pr.earned)} ÷ ${f(pr.done)} × ${f(pr.full)}${bn?` ＋ 加分 ${g(pr.bonus)}`:''} ≈ ${g(conv)}，僅供參考；${noL.map(g=>esc(g.name)).join('、')}打完分數後，學期成績才會確定</small></div>`}
+    h+=`<div class="conv"><div class="cv1">已評分的 <b>${f(pr.done)}</b> 分中拿到 <b>${g(pr.earned)}</b> 分${bn?`，加分 <b>${g(pr.bonus)}</b> 分`:''}</div>
+    <div class="cv2"><span>換算成 ${f(pr.full)} 分制${bn?'（含加分）':''}約</span><b>${g(conv)}<small> 分</small></b></div>
+    <small>僅供參考，全部評完才確定</small></div>`}
   return h;
 }
 /* 待處理事項：缺交等狀態、或全班多數已評分而你還沒有成績（暫以 0 分計）的項目；沒有就不顯示 */
 function todoHtml(parts){
   const L=parts.filter(p=>!p.exempt&&(p.zeroed||(p.raw===''&&p.status)));
   if(!L.length)return '';
-  return `<div class="todo" role="region" aria-label="待處理事項"><h3>待處理事項<span>${L.length}</span></h3><ul>${L.map(p=>`<li><b>${esc(p.name)}</b><small>${p.status?'「'+esc(p.status)+'」，目前以 0 分計':'還沒有成績，暫以 0 分計'}</small></li>`).join('')}</ul><p>有疑問或要補交，請找任課老師</p></div>`;
+  return `<div class="todo" role="region" aria-label="待處理事項"><h3>待處理事項<span>${L.length}</span></h3><ul>${L.map(p=>`<li><b>${esc(p.name)}</b><small>${p.status?'「'+esc(p.status)+'」，以 0 分計':'還沒有成績，暫以 0 分計'}</small></li>`).join('')}</ul><p>有疑問請找任課老師</p></div>`;
 }
 function distTabs(ds){
   if(ds.length<2)return '';
@@ -500,7 +499,7 @@ function distTabs(ds){
 }
 function distHtml(d){
   const max=Math.max(...d.bins.map(b=>b.n))||1, me=d.bins[d.mine], item=d.kind==='item';
-  const nm=esc(d.key), unit=item?'原始分數':'';
+  const nm=esc(d.key);
   let bars='';
   const step=d.bins.length>8?2:1;
   d.bins.forEach((b,i)=>{const on=i===d.mine;
@@ -511,12 +510,11 @@ function distHtml(d){
     avg=`<div class="avg${pos<15?' l':pos>85?' r':''}" style="left:${pos}%"><span>平均 ${d.avg}</span></div>`}
   /* 給報讀軟體的文字版：每一組幾人、你在哪一組、平均 */
   const sum=`全體${nm}分布，共 ${d.total} 人：`+d.bins.map((b,i)=>`${b.lo} 到 ${b.hi} 分 ${b.n} 人${i===d.mine?'（你在這組）':''}`).join('、')+(d.avg!=null?`；全體平均 ${d.avg} 分`:'');
-  return `<div class="dh"><b>全體${nm}分布${item?'<small>（原始分數）</small>':''}</b><span>共 ${d.total} 人・每 ${d.width} 分一組，例如 ${d.lo}–${d.lo+d.width} 分</span></div>
-  <div class="axy" aria-hidden="true">人數（柱子上的數字）</div>
+  return `<div class="dh"><b>全體${nm}分布${item?'<small>（原始分數）</small>':''}</b><span>共 ${d.total} 人・每 ${d.width} 分一組</span></div>
   <div class="bars" role="img" aria-label="${esc(sum)}">${bars}${avg}</div>
   <div class="axx"><span></span><span>${item?'原始分數':'學期成績'}（分）→</span></div>
-  ${me?`<p class="dm">你的${nm}${unit}落在 <b>${me.lo}–${me.hi} 分</b>這一組，這組共有 ${me.n}&nbsp;人${d.avg!=null?`<br>虛線是全體平均 ${d.avg} 分`:''}</p>`
-      :`<p class="dm">你的${nm}目前沒有分數${d.avg!=null?`，全體平均 ${d.avg} 分`:''}</p>`}`;
+  ${me?`<p class="dm">你在 <b>${me.lo}–${me.hi} 分</b>，這組 ${me.n}&nbsp;人</p>`
+      :`<p class="dm">你還沒有分數</p>`}`;
 }
 function logout(){qReq++;clearInterval(tmr);$('tw').hidden=true;$('result').style.display='none';$('result').innerHTML='';$('sid').value='';$('f').style.display='block';clearBad();lockCheck()}
 /* 切換到別的 App：立刻把成績從畫面上清掉（多工畫面也看不到）。
@@ -527,10 +525,10 @@ document.addEventListener('visibilitychange',()=>{
   if(!hiddenAt)return;
   const away=Date.now()-hiddenAt;hiddenAt=0;
   if(away<=AWAY){
-    if(!lockCheck()){say('成績先遮起來了（你剛剛切換到別的畫面）。再輸入一次學號後 3 碼就能繼續看。',true);$('sid').focus()}
+    if(!lockCheck()){say('切換過畫面，成績已遮住。再輸入一次學號後 3 碼就能看。',true);$('sid').focus()}
   }else{
-    $('cls').value='';fillSeats();lockCheck();
-    say('離開超過 3 分鐘，已經自動登出。要看成績，請重新選班級和座號。',true);$('cls').focus();
+    $('cls').value='';fillSeats();testMode();lockCheck();
+    say('離開超過 3 分鐘，已自動登出，請重新選班級和座號',true);$('cls').focus();
   }
 });
 </script>
